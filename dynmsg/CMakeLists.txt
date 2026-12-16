@@ -65,9 +65,13 @@ target_include_directories(dynmsg PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>"
   "$<INSTALL_INTERFACE:include>"
 )
-target_link_libraries(dynmsg
-  yaml-cpp::yaml-cpp
-)
+if(TARGET yaml-cpp::yaml-cpp)
+  target_link_libraries(dynmsg yaml-cpp::yaml-cpp)
+elseif(TARGET yaml-cpp)
+  target_link_libraries(dynmsg yaml-cpp)
+else()
+  message(FATAL_ERROR "yaml-cpp did not provide a supported CMake target")
+endif()
 ament_export_include_directories(include)
 ament_export_libraries(dynmsg)
 ament_export_targets(dynmsg HAS_LIBRARY_TARGET)
