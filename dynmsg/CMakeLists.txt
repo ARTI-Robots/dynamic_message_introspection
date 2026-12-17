@@ -26,6 +26,7 @@ find_package(rosidl_runtime_cpp REQUIRED)
 find_package(rosidl_typesupport_introspection_c REQUIRED)
 find_package(rosidl_typesupport_introspection_cpp REQUIRED)
 find_package(yaml_cpp_vendor REQUIRED)
+find_package(yaml-cpp REQUIRED)
 
 # workaround to get Boost propagated properly
 # see https://robotics.stackexchange.com/questions/93010/ament-export-dependenciesboost-not-working
@@ -64,6 +65,13 @@ target_include_directories(dynmsg PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>"
   "$<INSTALL_INTERFACE:include>"
 )
+if(TARGET yaml-cpp::yaml-cpp)
+  target_link_libraries(dynmsg yaml-cpp::yaml-cpp)
+elseif(TARGET yaml-cpp)
+  target_link_libraries(dynmsg yaml-cpp)
+else()
+  message(FATAL_ERROR "yaml-cpp did not provide a supported CMake target")
+endif()
 ament_export_include_directories(include)
 ament_export_libraries(dynmsg)
 ament_export_targets(dynmsg HAS_LIBRARY_TARGET)
@@ -74,6 +82,7 @@ ament_export_dependencies(rosidl_runtime_cpp)
 ament_export_dependencies(rosidl_typesupport_introspection_c)
 ament_export_dependencies(rosidl_typesupport_introspection_cpp)
 ament_export_dependencies(yaml_cpp_vendor)
+ament_export_dependencies(yaml-cpp)
 ament_export_dependencies(Boost)
 
 install(
