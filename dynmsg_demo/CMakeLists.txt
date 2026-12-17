@@ -22,6 +22,7 @@ find_package(dynmsg REQUIRED)
 find_package(rcl REQUIRED)
 find_package(rcl_action REQUIRED)
 find_package(yaml_cpp_vendor REQUIRED)
+find_package(yaml-cpp REQUIRED)
 
 include_directories(include)
 add_library(dynmsg_demo_library STATIC
@@ -33,6 +34,13 @@ target_include_directories(dynmsg_demo_library PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
   "$<INSTALL_INTERFACE:include>"
 )
+if(TARGET yaml-cpp::yaml-cpp)
+  target_link_libraries(dynmsg_demo_library yaml-cpp::yaml-cpp)
+elseif(TARGET yaml-cpp)
+  target_link_libraries(dynmsg_demo_library yaml-cpp)
+else()
+  message(FATAL_ERROR "yaml-cpp did not provide a supported CMake target")
+endif()
 ament_export_include_directories(include)
 ament_export_libraries(dynmsg_demo_library)
 ament_export_targets(dynmsg_demo_library HAS_LIBRARY_TARGET)
